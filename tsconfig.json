@@ -1,11 +1,10 @@
 {
   "compilerOptions": {
     "target": "esnext",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    // "moduleResolution": "Bundler",        
-    "rootDir": "./day5/src",
-    "outDir": "./day5/dist",
+    "module": "EsNext",
+    "moduleResolution": "Bundler",
+    "rootDir": "./day11",
+    "outDir": "./day11/dist",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -18,10 +17,13 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
     "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
+    "verbatimModuleSyntax": false,
     "isolatedModules": true,
+    "typeRoots": [
+      "./node_modules/@types"
+    ]
   },
   "include": [
-    "./day5/src/**/*"
+    "./day11/**/*"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "name": "phase2-day11",
+  "version": "1.0.0",
+  "description": "RESTful API with Node.js, Express, and PostgreSQL",
+  "main": "server.ts",
+  "type": "module",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/dotenv": "^6.1.1",
+    "@types/node": "^26.2.0"
+  }
+}
