@@ -1,5 +1,6 @@
 import { prisma } from "./lib/prisma.ts"
 import { Prisma } from "./generated/prisma"
+import { QueryConfigValues } from "pg";
 interface ticketType {
     id: string;
     customers_id: number;
@@ -14,7 +15,7 @@ interface ReadDaraOptions {
     where: Prisma.ticketWhereInput;
     skip: number;
     take: number;
-    orderBy: Record<string, 'asc' | 'desc'>
+    orderBy: Record<string, 'asc'| 'desc'>
 }
 export const readData = async (options: ReadDaraOptions) => {
     try {
@@ -40,11 +41,11 @@ export const addTicket = async (newData: ticketType) => {
             data: {
                 id: Number(newData.id)
                 , customers_id: newData.customers_id,
-                 catogory_id: newData.catogory_id, 
-                 title: newData.title, 
-                 description: newData.description, 
-                 status: newData.status,
-                  priority: newData.priority, 
+                catogory_id: newData.catogory_id,
+                title: newData.title,
+                description: newData.description,
+                status: newData.status,
+                priority: newData.priority,
             }
         });
         // console.log(return_data)
