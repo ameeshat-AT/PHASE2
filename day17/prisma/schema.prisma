@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../day16/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+ 
+}
+enum Role{
+  user
+  agent
+  admin
+}
+model assignment {
+  id        Int    @id @default(autoincrement())
+  ticket_id Int
+  user_id   Int
+  ticket    ticket @relation(fields: [ticket_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users     users  @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model catogories {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(20)
+  description String?
+  ticket      ticket[]
+}
+
+model customers {
+  id     Int      @id @default(autoincrement())
+  name   String   @db.VarChar(20)
+  email  String?  @unique @db.VarChar(20)
+  
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model status_history {
+  id         Int      @id @default(autoincrement())
+  ticket_id  Int
+  status     String   @db.VarChar(20)
+  changed_by Int
+  changed_at DateTime @default(now()) @db.Timestamp(6)
+  users      users    @relation(fields: [changed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ticket     ticket   @relation(fields: [ticket_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ticket {
+  id             Int              @id
+  customers_id   Int
+  catogory_id    Int
+  title          String           @db.VarChar(20)
+  description    String
+  status         String           @db.VarChar(20)
+  priority       String           @db.VarChar(20)
+  assignment     assignment[]
+  status_history status_history[]
+  catogories     catogories       @relation(fields: [catogory_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customers      users        @relation(fields: [customers_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model ticketdata {
+  id          Int     @id
+  description String
+  complete    Boolean
+}
+
+model users {
+  id             Int              @id @default(autoincrement())
+  name           String           @db.VarChar(20)
+  email          String           @unique @db.VarChar(20)
+  role           Role          
+  assignment     assignment[]
+  status_history status_history[]
+  passwordHash   String
+  ticket ticket[]
+}
