@@ -1,17 +1,18 @@
-import type {Response, NextFunction } from 'express';
+import type { Response, NextFunction } from 'express';
 import type { authenticateRequest } from '../middleware/auth.middleware.ts';
 import { Prisma } from '../generated/prisma';
 import { readData, addTicket, view, updateTicket, deleteTicket } from '../queries/queries.ts';
-import {prisma} from '../lib/prisma.ts'
+import { prisma } from '../lib/prisma.ts';
+import { createTicketInput,changeTicketStatusInput,listTicketQueryschemaInput } from '../ticketschema.ts';
 
 const max_pageSize = 100;
 const Default_PageSize = 10;
 const sortableField = ['id', 'title', 'status', 'priority'];
 export const listTickets = async (req: authenticateRequest, res: Response, next: NextFunction) => {
     try {
-        const currentUser=req.user;
-        if(!currentUser){
-            res.status(403).json({error:"access denied"})
+        const currentUser = req.user;
+        if (!currentUser) {
+            res.status(403).json({ error: "access denied" })
             return;
         }
         const { page, pageSize, status, priority, assignee, search, sortField, sortDirection } = req.query;
@@ -24,30 +25,29 @@ export const listTickets = async (req: authenticateRequest, res: Response, next:
         const skip = (parsedPage - 1) * parsedPageSize;
         const whereClause: Prisma.ticketWhereInput = {};
 
-        if(currentUser.role==='user'){
-            whereClause.customers_id=currentUser.id;
+        if (currentUser.role === 'user') {
+            whereClause.customers_id = currentUser.id;
         }
-        else if(currentUser.role==='agent'){
-            whereClause.assignment={
-                some:{user_id:currentUser.id}
+        else if (currentUser.role === 'agent') {
+            whereClause.assignment = {
+                some: { user_id: currentUser.id }
             };
         }
 
-        if(typeof status === 'string')
-             whereClause.status = status;
-        if(typeof priority === 'string')
-             whereClause.priority = priority;
+        if (typeof status === 'string')
+            whereClause.status = status;
+        if (typeof priority === 'string')
+            whereClause.priority = priority;
 
-        if(currentUser.role==='admin'&&typeof assignee==='string'&&!isNaN(Number(assignee))){
-             whereClause.assignment = {
+        if (currentUser.role === 'admin' && typeof assignee === 'string' && !isNaN(Number(assignee))) {
+            whereClause.assignment = {
                 some: {
                     user_id: Number(assignee)
                 }
             };
         }
 
-        if(typeof search==='string')
-        {
+        if (typeof search === 'string') {
             whereClause.OR = [
                 { title: { contains: search, mode: 'insensitive' } },
                 { description: { contains: search, mode: 'insensitive' } }
@@ -89,17 +89,17 @@ export const listTickets = async (req: authenticateRequest, res: Response, next:
 
 export const createTicket = async (req: authenticateRequest, res: Response, next: NextFunction) => {
     try {
-         const currentUser=req.user;
-        if(!currentUser){
-            res.status(403).json({error:"access denied"})
+        const currentUser = req.user;
+        if (!currentUser) {
+            res.status(403).json({ error: "access denied" })
             return;
         }
         const id = req.params.id as string;
-        const parsedId=Number(id);
-        if(isNaN(parsedId)){
-            return res.status(400).json({error:"invalid or missing id"});
+        const parsedId = Number(id);
+        if (isNaN(parsedId)) {
+            return res.status(400).json({ error: "invalid or missing id" });
         }
-        const { customers_id, catogory_id, title, description, status, priority } = req.body;
+        const { customers_id, catogory_id, title, description, status, priority } = req.body as createTicketInput;
         const newTicket = await addTicket({ id, customers_id, catogory_id, title, description, status, priority })
         res.status(201).json([{ message: "ticket addedd successfully added ticket details" }, newTicket]);
     }
@@ -110,24 +110,24 @@ export const createTicket = async (req: authenticateRequest, res: Response, next
 
 export const viewTicket = async (req: authenticateRequest, res: Response, next: NextFunction) => {
     try {
-         const currentUser=req.user;
-        if(!currentUser){
-            res.status(403).json({error:"access denied"})
+        const currentUser = req.user;
+        if (!currentUser) {
+            res.status(403).json({ error: "access denied" })
             return;
         }
         const id = req.params.id as string;
-        const ticketId=Number(id)
+        const ticketId = Number(id)
         const ticket = await view(ticketId);
-        if(!ticket)
-            return res.status(403).json({error:"access denied"})
-        if(currentUser.role==='user'&&ticket.customers_id!==currentUser.id)
-              return res.status(403).json({error:"access denied"});
-        if(currentUser.role==='agent'){
-            const hasAssignment=await prisma.assignment.findFirst({
-                where:{ticket_id:ticketId,user_id:currentUser.id}
+        if (!ticket)
+            return res.status(403).json({ error: "access denied" })
+        if (currentUser.role === 'user' && ticket.customers_id !== currentUser.id)
+            return res.status(403).json({ error: "access denied" });
+        if (currentUser.role === 'agent') {
+            const hasAssignment = await prisma.assignment.findFirst({
+                where: { ticket_id: ticketId, user_id: currentUser.id }
             });
-            if(!hasAssignment)
-                return res.status(403).json({error:"access denied"});
+            if (!hasAssignment)
+                return res.status(403).json({ error: "access denied" });
         }
         res.status(200).json(ticket)
     }
@@ -139,8 +139,7 @@ export const viewTicket = async (req: authenticateRequest, res: Response, next: 
 export const statusUpdate = async (req: authenticateRequest, res: Response, next: NextFunction) => {
     try {
         const id = req.params.id as string;
-        const { status } = req.body;
-        console.log(status)
+        const { status } = req.body as changeTicketStatusInput;
         const updatedTicket = await updateTicket(Number(id), status);
         res.status(200).json(updatedTicket);
     }
@@ -149,9 +148,9 @@ export const statusUpdate = async (req: authenticateRequest, res: Response, next
     }
 }
 
-export const deleteItem = async (req:authenticateRequest, res: Response, next: NextFunction) => {
+export const deleteItem = async (req: authenticateRequest, res: Response, next: NextFunction) => {
     try {
-        const id = req.params.id as string
+        const id = req.params.id
         const newData = await deleteTicket(Number(id))
         res.status(200).json({ 'deleted successfully deleted ticket': newData })
     }
